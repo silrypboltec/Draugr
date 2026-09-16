@@ -6,6 +6,8 @@ links, text and images from the browser.
 
 [![Pluto in action](docs/demo-play.jpg)](https://www.youtube.com/watch?v=lRy3L6EWHPg)
 
+*Pluto demo on Wayland*
+
 ## Why
 
 macOS has Dropover and Yoink for this, Windows has Dropshelf, and I could not find anything on Wayland that
