@@ -4,7 +4,7 @@ A place to put things while you're moving them. Drag something to the screen
 edge, drop it, go where it needs to go, drag it back out. Works with files,
 links, text and images from the browser.
 
-[![Pluto in action](docs/demo.jpg)](https://www.youtube.com/watch?v=lRy3L6EWHPg)
+[![Pluto in action](docs/demo-play.jpg)](https://www.youtube.com/watch?v=lRy3L6EWHPg)
 
 ## Why
 
