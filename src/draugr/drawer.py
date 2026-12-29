@@ -14,12 +14,12 @@ from .store import FILE, IMAGE, TEXT, URL, Item, Store
 
 THUMB = 30
 EDGE_PAD = 12
-DEBUG = bool(os.environ.get("PLUTO_DEBUG"))
+DEBUG = bool(os.environ.get("DRAUGR_DEBUG"))
 
 
 def log(*parts) -> None:
     if DEBUG:
-        print("pluto:", *parts, file=sys.stderr, flush=True)
+        print("draugr:", *parts, file=sys.stderr, flush=True)
 
 
 def human_size(n: int) -> str:
@@ -320,7 +320,7 @@ class Slide(Gtk.Widget):
 
 class Drawer(Gtk.Window):
     def __init__(self, app: Gtk.Application, store: Store, cfg: Config):
-        super().__init__(application=app, title="Pluto", decorated=False)
+        super().__init__(application=app, title="Draugr", decorated=False)
         self.store = store
         self.cfg = cfg
         self.expanded = False
@@ -337,7 +337,7 @@ class Drawer(Gtk.Window):
         self._pointer_in_panel = False
         self.polled_pointer = False
         self._surface_origin = (0, 0)
-        self.add_css_class("pluto")
+        self.add_css_class("draugr")
 
         left = cfg.edge == "left"
         self.pinned = store.pinned

@@ -70,7 +70,7 @@ class ShakeDetector:
             poll = partial(self._poll_mango, path)
         else:
             return False
-        self._thread = threading.Thread(target=self._run, args=(poll,), name="pluto-shake", daemon=True)
+        self._thread = threading.Thread(target=self._run, args=(poll,), name="draugr-shake", daemon=True)
         self._thread.start()
         return True
 

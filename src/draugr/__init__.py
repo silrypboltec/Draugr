@@ -1,4 +1,4 @@
-"""pluto — a drop shelf for Wayland."""
+"""draugr — a drop shelf for Wayland."""
 
 from __future__ import annotations
 
@@ -13,15 +13,15 @@ def _ensure_layer_shell_preloaded() -> None:
     import ctypes.util
     import os
 
-    if os.environ.get("PLUTO_PRELOADED") == "1":
+    if os.environ.get("DRAUGR_PRELOADED") == "1":
         return
     lib = ctypes.util.find_library("gtk4-layer-shell")
     if not lib:
-        sys.stderr.write("pluto: gtk4-layer-shell is not installed (libgtk4-layer-shell.so not found)\n")
+        sys.stderr.write("draugr: gtk4-layer-shell is not installed (libgtk4-layer-shell.so not found)\n")
         sys.exit(1)
     env = dict(os.environ)
     env["LD_PRELOAD"] = " ".join(filter(None, [lib, env.get("LD_PRELOAD")]))
-    env["PLUTO_PRELOADED"] = "1"
+    env["DRAUGR_PRELOADED"] = "1"
     os.execve(sys.executable, [sys.executable, *sys.argv], env)
 
 
@@ -40,10 +40,6 @@ def main() -> int:
         from .install import run
 
         return run(args[1:])
-    if args[:1] == ["update"]:
-        from .update import run as update
-
-        return update()
     if args[:1] == ["config"]:
         from .config import write_default
 
@@ -56,7 +52,7 @@ def main() -> int:
         print(USAGE, end="")
         return 0
     if args[:1] in (["-V"], ["--version"]):
-        print(f"pluto {__version__}")
+        print(f"draugr {__version__}")
         return 0
 
     _ensure_layer_shell_preloaded()

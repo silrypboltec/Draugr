@@ -11,7 +11,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from pluto import install, mango, shake
+from draugr import install, mango, shake
 
 MONITORS = b'{"monitors":[{"x":0,"y":0,"width":1920,"height":1080},{"x":1920,"y":200,"width":1280,"height":720}]}\n'
 

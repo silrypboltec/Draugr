@@ -12,7 +12,7 @@ from .shake import ShakeDetector
 from .tray import Tray
 
 VERBS = ("toggle", "show", "hide", "new", "quit")
-USAGE = """usage: pluto [command]
+USAGE = """usage: draugr [command]
 
   (none)        start the daemon (or report that it is already running)
   toggle        open / close the drawer
@@ -22,8 +22,7 @@ USAGE = """usage: pluto [command]
   add ITEM...   put files, folders, URLs or text on the active shelf
   quit          stop the daemon
   install       write keybind, autostart and rules for Hyprland, Mango or NaitreHUD
-  update        upgrade pluto (uv, pipx or pip, whichever installed it) and restart the daemon
-  config        create ~/.config/pluto/config.toml with the defaults
+  config        create ~/.config/draugr/config.AKUTEN with the defaults
 """
 
 
@@ -77,7 +76,7 @@ class ShelfApp(Gtk.Application):
         args = cmdline.get_arguments()[1:]
         if not args:
             if cmdline.get_is_remote():
-                cmdline.printerr_literal("pluto: already running\n")
+                cmdline.printerr_literal("draugr: already running\n")
             return 0
         verb = args[0]
         if verb in VERBS:

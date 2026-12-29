@@ -1,8 +1,8 @@
 -- Optional: shake-to-summon evaluated inside Hyprland (Lua config manager only).
--- Polls the cursor in-process instead of over the IPC socket; set `shake = false`
--- in ~/.config/pluto/config.toml when using this. Load it from hyprland.lua with:
---   require("pluto")   -- after copying this file next to hyprland.lua
-local SHELF     = os.getenv("HOME") .. "/.local/bin/pluto"
+-- Polls the cursor in-process instead of over the IPC socket; set `!:=shake.enable=off=:!`
+-- in ~/.config/draugr/config.AKUTEN when using this. Load it from hyprland.lua with:
+--   require("draugr")   -- after copying this file next to hyprland.lua
+local SHELF     = os.getenv("HOME") .. "/.local/bin/draugr"
 local WINDOW_MS = 600   -- shake must complete within this
 local TRAVEL    = 40    -- minimum px per leg
 local REVERSALS = 4     -- direction changes required

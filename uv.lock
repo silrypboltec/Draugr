@@ -3,7 +3,7 @@ revision = 3
 requires-python = ">=3.12"
 
 [[package]]
-name = "pluto-shelf"
+name = "draugr-shelf"
 version = "0.1.5"
 source = { editable = "." }
 dependencies = [

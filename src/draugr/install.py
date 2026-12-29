@@ -23,13 +23,13 @@ class Target:
 
 HYPRLAND = Target(
     main=XDG_CONFIG / "hypr" / "hyprland.conf",
-    snippet=XDG_CONFIG / "hypr" / "pluto.conf",
-    source_line="source = ~/.config/hypr/pluto.conf",
+    snippet=XDG_CONFIG / "hypr" / "draugr.conf",
+    source_line="source = ~/.config/hypr/draugr.conf",
     bind="SUPER SHIFT, Z",
     reload="hyprctl reload",
     create_main=True,
     text=f"""\
-# pluto — drop shelf for Wayland. Managed by `pluto install`; edit freely.
+# draugr — drop shelf for Wayland. Managed by `draugr install`; edit freely.
 layerrule = blur on, match:namespace ^{NAMESPACE}$
 layerrule = ignore_alpha 0.2, match:namespace ^{NAMESPACE}$
 layerrule = no_anim on, match:namespace ^{NAMESPACE}$
@@ -47,12 +47,12 @@ bindrn = , mouse:272, exec, printf 0 > {BUTTON_FILE}
 # Without a user config both of these read the one in /etc, which a new file would replace. So never create it.
 MANGO = Target(
     main=XDG_CONFIG / "mango" / "config.conf",
-    snippet=XDG_CONFIG / "mango" / "pluto.conf",
-    source_line="source=./pluto.conf",
+    snippet=XDG_CONFIG / "mango" / "draugr.conf",
+    source_line="source=./draugr.conf",
     bind="SUPER+SHIFT,z",
     reload="mmsg dispatch reload_config",
     text=f"""\
-# pluto — drop shelf for Wayland. Managed by `pluto install`; edit freely.
+# draugr — drop shelf for Wayland. Managed by `draugr install`; edit freely.
 layer_rule=no_animation:1,no_shadow:1,layer_name:^{NAMESPACE}$
 bind={{bind}},spawn,{{exe}} toggle
 exec_once={{exe}}
@@ -61,23 +61,23 @@ exec_once={{exe}}
 
 NAITRE = Target(
     main=XDG_CONFIG / "naitre" / "config.AKUTEN",
-    snippet=XDG_CONFIG / "naitre" / "pluto.AKUTEN",
-    source_line="!:.include=pluto.AKUTEN.:!",
+    snippet=XDG_CONFIG / "naitre" / "draugr.AKUTEN",
+    source_line="!:.include=draugr.AKUTEN.:!",
     bind="Super + Shift + z",
     reload="hud-msg dispatch reload_config",
     text=f"""\
 ;; AKUTEN 1
-pluto, a drop shelf for Wayland. Managed by `pluto install`; edit freely.
+draugr, a drop shelf for Wayland. Managed by `draugr install`; edit freely.
 
-!:< pluto_layer:layers
+!:< draugr_layer:layers
   ^{NAMESPACE}$ -> animate=off, shadow=off
 >:!
 
-!:< pluto_keys:keys
+!:< draugr_keys:keys
   {{bind}} -> run {{exe}} toggle
 >:!
 
-!:< pluto_startup:startup
+!:< draugr_startup:startup
   {{exe}}
 >:!
 """,
@@ -112,10 +112,10 @@ def run(args: list[str]) -> int:
     if args[:1] == ["--bind"] and len(args) > 1:
         bind = args[1]
     elif args:
-        print(f"usage: pluto install [--bind '{t.bind}']", file=sys.stderr)
+        print(f"usage: draugr install [--bind '{t.bind}']", file=sys.stderr)
         return 2
 
-    exe = shutil.which("pluto") or os.path.abspath(sys.argv[0])
+    exe = shutil.which("draugr") or os.path.abspath(sys.argv[0])
     t.snippet.parent.mkdir(parents=True, exist_ok=True)
     t.snippet.write_text(t.text.format(exe=exe, bind=bind))
     print(f"wrote {t.snippet}")

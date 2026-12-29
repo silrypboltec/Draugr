@@ -43,24 +43,24 @@ pkgs.python3Packages.buildPythonApplication {
     pygobject3
   ];
 
-  # One wrapper instead of two. It preloads gtk4-layer-shell itself: pluto's own re-exec
+  # One wrapper instead of two. It preloads gtk4-layer-shell itself: draugr's own re-exec
   # cannot find the library on NixOS, and would run the shell wrapper with python.
   dontWrapGApps = true;
   preFixup = ''
     makeWrapperArgs+=(
       "''${gappsWrapperArgs[@]}"
       --prefix LD_PRELOAD : ${lib.getLib pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so
-      --set PLUTO_PRELOADED 1
+      --set DRAUGR_PRELOADED 1
     )
   '';
 
-  pythonImportsCheck = [ "pluto" ];
+  pythonImportsCheck = [ "draugr" ];
 
   meta = {
     inherit (pyproject.project) description;
     homepage = pyproject.project.urls.Homepage;
     license = lib.licenses.mit;
-    mainProgram = "pluto";
+    mainProgram = "draugr";
     platforms = lib.platforms.linux;
   };
 }

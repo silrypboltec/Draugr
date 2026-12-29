@@ -1,5 +1,5 @@
 [project]
-name = "pluto-shelf"
+name = "draugr-shelf"
 version = "0.1.5"
 description = "A place to put things while you're moving them: drag to the screen edge, drop, go where it needs to go, drag it back out. A drop shelf for Wayland."
 readme = "README.md"
@@ -22,19 +22,19 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/HACKE-RC/pluto"
-Repository = "https://github.com/HACKE-RC/pluto"
-Issues = "https://github.com/HACKE-RC/pluto/issues"
+Homepage = "https://github.com/silrypboltec/Draugr"
+Repository = "https://github.com/silrypboltec/Draugr"
+Issues = "https://github.com/silrypboltec/Draugr/issues"
 
 [project.scripts]
-pluto = "pluto:main"
+draugr = "draugr:main"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "pluto"
+module-name = "draugr"
 
 [tool.ruff]
 line-length = 140

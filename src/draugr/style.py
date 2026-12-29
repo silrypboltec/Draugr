@@ -26,7 +26,7 @@ def build_css(cfg: Config) -> str:
         outline-style: none;
         -gtk-icon-style: symbolic;
     }}
-    window.pluto {{
+    window.draugr {{
         background-color: transparent;
         color: {p.fg};
     }}
