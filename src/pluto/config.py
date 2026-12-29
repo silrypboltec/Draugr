@@ -55,27 +55,42 @@ class Config:
 
 
 DEFAULT_CONFIG_TOML = """\
-# pluto configuration — every key is optional; these are the defaults.
-
-edge = "right"            # screen edge the drawer lives on: "right" or "left"
-width = 320               # drawer width in logical pixels
-max_height = 0.7          # drawer grows with content up to this fraction of the screen
-strip_width = 3           # width of the invisible edge strip that catches drags
-opacity = 0.8             # panel background alpha (pairs with Hyprland blur)
-radius = 6                # corner radius on the screen-facing side
+# Options
+## Screen edge the drawer lives on: "right" or "left".
+edge = "right"
+## Drawer width in logical pixels.
+width = 320
+## Drawer grows with content up to this fraction of the screen.
+max_height = 0.7
+## Width of the invisible edge strip that catches drags.
+strip_width = 3
+## Panel background opacity/alpha.
+opacity = 0.8
+## Corner radius on the screen-facing side
+radius = 6
+## Font Configuration
 font = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
 font_size = 12
-auto_collapse_ms = 1200   # collapse this long after the pointer leaves
+## Collapse this long after the pointer leaves.
+auto_collapse_ms = 1200
 linger_after_drop_ms = 2500
-remove_on_drag_out = false # remove an item from the shelf after dragging it out (Ctrl-drag keeps it)
-slide_ms = 180            # open/close animation duration
-drag_out_action = "copy"  # "copy": targets always copy; "move": the target may move the file (shelf item goes stale)
-shake = true              # shake the pointer left-right to summon the panel (Hyprland, Mango, NaitreHUD)
-shake_requires_grab = true # only while the left button is held (needs the binds from `pluto install` on Hyprland)
-shake_reversals = 4       # direction changes needed within shake_window_ms
-shake_travel = 40         # minimum pixels per leg of the shake
-shake_window_ms = 600
+## Remove an item from the shelf after dragging it out (Ctrl-drag keeps it).
+remove_on_drag_out = false
+## Duration of the Open and Close Animation.
+slide_ms = 180
+## "copy": targets always copy; "move": the target may move the file (shelf item goes stale).
+drag_out_action = "copy"
+## Shake the pointer left and right to summon the panel.
+shake = true
+## Only while the left button is held.
+shake_requires_grab = true
+## Direction changes needed within 'shake_window_ms'.
+shake_reversals = 1
+## Minimum pixels per leg of the shake.
+shake_travel = 10
+shake_window_ms = 100
 
+# Colorscheme
 [palette]
 bg      = "#1e1e2e"
 surface = "#313244"
