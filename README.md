@@ -52,20 +52,30 @@ pipx install pluto-shelf                               # same thing with pipx
 uv tool install git+https://github.com/HACKE-RC/pluto  # latest from GitHub
 ```
 
-Then the Hyprland side:
+On NixOS, `default.nix` is the package and brings its own libraries. From a clone:
+
+```sh
+nix profile install -f .
+```
+
+or `(pkgs.callPackage /path/to/pluto { })` in your configuration.
+
+Then the compositor side, on Hyprland, [Mango](https://github.com/mangowm/mango) or
+[NaitreHUD](https://github.com/nixpup/NaitreHUD):
 
 ```sh
 pluto install
-hyprctl reload
+hyprctl reload       # Mango: mmsg dispatch reload_config, NaitreHUD: hud-msg dispatch reload_config
 pluto
 ```
 
-`pluto install` writes `~/.config/hypr/pluto.conf` and adds one `source` line
+On Hyprland, `pluto install` writes `~/.config/hypr/pluto.conf` and adds one `source` line
 to your `hyprland.conf`. The snippet has the blur rules for the panel, the
 `Super+Shift+Z` bind, autostart, and two non-consuming mouse binds the shake
 gesture uses to know whether the button is held. For a different key, run
 `pluto install --bind 'SUPER, Z'`. Undoing it means deleting `pluto.conf` and
-that one line.
+that one line. Mango and NaitreHUD get the same treatment, see
+[docs/install.md](docs/install.md#mango-and-naitrehud).
 
 ## Controls
 

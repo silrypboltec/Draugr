@@ -1,4 +1,4 @@
-"""Shake-to-summon. Wayland hides the pointer from clients, so on Hyprland we poll its IPC socket for the cursor."""
+"""Shake-to-summon. Wayland hides the pointer from clients, so we poll the IPC socket of Hyprland, Mango or NaitreHUD for the cursor."""
 
 from __future__ import annotations
 
@@ -7,10 +7,12 @@ import socket
 import threading
 import time
 from collections import deque
+from functools import partial
 from typing import Callable
 
 from gi.repository import Gio, GLib
 
+from . import mango
 from .config import BUTTON_FILE
 
 
@@ -44,7 +46,7 @@ class ShakeDetector:
                  travel: int = 25, reversals: int = 3, cooldown_ms: int = 1200, requires_grab: bool = True):
         self.on_shake = on_shake
         self.requires_grab = requires_grab
-        # None = unknown (binds not installed or no click yet) -> allow; True/False = left button state
+        # None = unknown (binds not installed, no click yet, or Mango) -> allow; True/False = left button state
         self.button_down: bool | None = None
         self.on_button: Callable[[bool], None] | None = None
         self.on_pointer: Callable[[float, float], None] | None = None
@@ -59,16 +61,27 @@ class ShakeDetector:
         self._thread: threading.Thread | None = None
 
     def start(self) -> bool:
-        path = hypr_socket_path()
-        if not path:
+        if path := hypr_socket_path():
+            poll = partial(cursor_pos, path)
+            self._watch_button()
+        elif path := mango.socket_path():
+            if mango.request(path, "get cursorpos").get("success") is False:  # NaitreHUD before it had this command
+                return False
+            poll = partial(self._poll_mango, path)
+        else:
             return False
-        self._watch_button()
-        self._thread = threading.Thread(target=self._run, args=(path,), name="pluto-shake", daemon=True)
+        self._thread = threading.Thread(target=self._run, args=(poll,), name="pluto-shake", daemon=True)
         self._thread.start()
         return True
 
     def stop(self) -> None:
         self._stop.set()
+
+    def _poll_mango(self, path: str) -> tuple[float, float] | None:
+        if (pos := mango.cursor(path)) is None:
+            return None
+        self.button_down = pos[2]
+        return pos[:2]
 
     def _watch_button(self) -> None:
         self._read_button()
@@ -85,7 +98,7 @@ class ShakeDetector:
         if self.on_button:
             self.on_button(self.button_down)
 
-    def _run(self, path: str) -> None:
+    def _run(self, poll: Callable[[], tuple[float, float] | None]) -> None:
         last_fire = 0.0
         last_move = time.monotonic()
         last_pos: tuple[float, float] | None = None
@@ -94,7 +107,7 @@ class ShakeDetector:
             idle = time.monotonic() - last_move > 1.5
             if self._stop.wait(self.interval * (6 if idle else 1)):
                 return
-            pos = cursor_pos(path)
+            pos = poll()
             if pos is None:
                 continue
             now = time.monotonic()

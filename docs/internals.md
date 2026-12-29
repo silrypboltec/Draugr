@@ -60,6 +60,14 @@ traps: switching exclusive to on-demand makes Hyprland drop focus entirely,
 and the moment focus arrives GTK receives a bogus pointer enter/leave pair,
 so crossings are only trusted when their coordinates fall inside the panel.
 
+Mango and NaitreHUD differ in two ways. They keep the focus on the panel when
+exclusive becomes on-demand, so there the panel goes through *none* first. And
+they blur behind every pixel that is not fully transparent, which with the 1 %
+background is the whole screen, so there only a single pixel gets it.
+
+GTK may report `drag-enter` at (0, 0). The motion event right after it has the
+real position, so the panel waits for that one.
+
 ## Shake detection
 
 Hyprland has no mouse gesture of its own, emits no pointer events over IPC or
@@ -69,6 +77,9 @@ times a second while the pointer moves and about 7 times a second when it is
 still. That costs the compositor roughly 0.3 % of a core. Whether the left
 button is down comes from two non-consuming binds that write to
 `$XDG_RUNTIME_DIR/pluto-button`, which the daemon watches with inotify.
+
+On Mango and NaitreHUD it polls `get cursorpos` the same way. NaitreHUD's reply
+also has `left_button`; Mango's does not, so there any shake counts.
 
 If you use Hyprland's Lua config manager, `hypr/pluto.lua` does the same
 polling inside the compositor with `hl.timer` and `hl.get_cursor_pos()`.

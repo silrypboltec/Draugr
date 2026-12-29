@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from gi.repository import Gdk, Gtk
 
+from . import mango
 from .config import Config
 
 
@@ -15,6 +16,9 @@ def build_css(cfg: Config) -> str:
     p = cfg.palette
     radius = f"{cfg.radius}px"
     border_side = ""
+    # Mango and NaitreHUD blur behind every pixel that is not fully transparent: paint a single one there.
+    faint = "rgba(0, 0, 0, 0.01)"
+    outer = f"background: linear-gradient({faint}, {faint}) 0 0 / 1px 1px no-repeat;" if mango.socket_path() else f"background-color: {faint};"
     return f"""
     * {{
         font-family: {cfg.font};
@@ -29,7 +33,7 @@ def build_css(cfg: Config) -> str:
     /* Not quite transparent on purpose: GTK skips rendering an empty surface, and without a frame
        GDK never sends the window geometry that gtk4-layer-shell needs to size the layer. */
     .outer {{
-        background-color: rgba(0, 0, 0, 0.01);
+        {outer}
     }}
     .panel {{
         background-color: {rgba(p.bg, cfg.opacity)};

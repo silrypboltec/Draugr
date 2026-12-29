@@ -4,7 +4,7 @@ import os
 
 from gi.repository import Gio, GLib, Gtk
 
-from . import config, ingest, style
+from . import config, ingest, mango, style
 from .config import APP_ID
 from .drawer import Drawer
 from .store import Item, Store
@@ -21,7 +21,7 @@ USAGE = """usage: pluto [command]
   new           start a new shelf (the current one is kept in the tray)
   add ITEM...   put files, folders, URLs or text on the active shelf
   quit          stop the daemon
-  install       write Hyprland rules, keybind and autostart
+  install       write keybind, autostart and rules for Hyprland, Mango or NaitreHUD
   update        upgrade pluto (uv, pipx or pip, whichever installed it) and restart the daemon
   config        create ~/.config/pluto/config.toml with the defaults
 """
@@ -60,7 +60,8 @@ class ShelfApp(Gtk.Application):
         if self.cfg.shake:
             self.shake = ShakeDetector(self._on_shake, window_ms=self.cfg.shake_window_ms, travel=self.cfg.shake_travel, reversals=self.cfg.shake_reversals, requires_grab=self.cfg.shake_requires_grab)
             self.shake.on_button = self.drawer.on_global_button
-            self.shake.on_pointer = self.drawer.on_global_pointer
+            if not mango.socket_path():  # GTK's own crossings are reliable there, and the surface origin is unknown
+                self.shake.on_pointer = self.drawer.on_global_pointer
             self.shake.start()
 
     def _on_shake(self, x: float, y: float) -> bool:

@@ -46,6 +46,9 @@ def _daemon_running() -> bool:
 
 
 def run() -> int:
+    if __file__.startswith("/nix/store/"):
+        print("pluto: installed with Nix; update the source and rebuild instead", file=sys.stderr)
+        return 1
     before = _installed_version()
     cmd = _upgrade_command()
     print(f"pluto {before}; running: {' '.join(cmd)}")

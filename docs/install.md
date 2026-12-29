@@ -44,6 +44,38 @@ Want a different key? `pluto install --bind 'SUPER, Z'`.
 To undo, delete `~/.config/hypr/pluto.conf` and the `source` line. Nothing
 else on the system is touched. Your shelves live in `~/.local/share/pluto/`.
 
+## NixOS
+
+`default.nix` builds the package from a clone, with the libraries above:
+
+```nix
+environment.systemPackages = [ (pkgs.callPackage /path/to/pluto { }) ];
+```
+
+`pluto update` does nothing there. Pull and rebuild instead.
+
+## Mango and NaitreHUD
+
+`pluto install` notices which one is running and writes its files:
+
+| | snippet | line added to | `--bind` |
+|---|---|---|---|
+| Mango 0.18 or newer | `~/.config/mango/pluto.conf` | `config.conf` | `'SUPER+SHIFT,z'` |
+| NaitreHUD | `~/.config/naitre/pluto.AKUTEN` | `config.AKUTEN` | `'Super + Shift + z'` |
+
+If your config does not exist or is read-only, for example because Home Manager
+wrote it, the line is printed for you to add yourself.
+
+The panel is blurred if layers are (`blur_layer=1`, `blur.layers=on`).
+
+Shaking needs `get cursorpos` on the IPC socket. On a NaitreHUD from before it
+had that command, shaking does nothing, and a hotkey opens the panel at half
+height instead of next to the pointer: update NaitreHUD.
+
+Mango does not tell pluto about mouse buttons, so `shake_requires_grab` has no
+effect there: a shake counts without a drag too. Set `shake = false` if that
+gets in your way. NaitreHUD does tell, no binds needed.
+
 ## Other compositors
 
 Everything except shake detection is plain layer-shell and D-Bus, so the panel

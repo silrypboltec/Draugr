@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import cairo
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, GObject, Graphene, Gtk, Gtk4LayerShell as LS
 
-from . import ingest
+from . import ingest, mango
 from .config import NAMESPACE, Config
 from .store import FILE, IMAGE, TEXT, URL, Item, Store
 
@@ -343,6 +343,7 @@ class Drawer(Gtk.Window):
         self.pinned = store.pinned
         self._panel_left: int | None = None
         self._panel_top: int | None = None
+        self._place_on_motion = False
         LS.init_for_window(self)
         LS.set_namespace(self, NAMESPACE)
         LS.set_layer(self, LS.Layer.OVERLAY)
@@ -620,7 +621,10 @@ class Drawer(Gtk.Window):
             self._schedule_collapse(self.cfg.auto_collapse_ms)
 
     def _query_pointer(self, done) -> None:
-        """Hyprland only: find the pointer so a hotkey/tray toggle opens the panel where the user is looking."""
+        """Find the pointer so a hotkey/tray toggle opens the panel where the user is looking."""
+        if path := mango.socket_path():
+            done(mango.cursor_y_on_monitor(path))
+            return
         try:
             proc = Gio.Subprocess.new(["hyprctl", "-j", "--batch", "cursorpos;monitors"], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
         except GLib.Error:
@@ -670,7 +674,17 @@ class Drawer(Gtk.Window):
         # While the panel is open it stays at least ON_DEMAND: Hyprland only grants on-demand focus when the
         # mode is already set at the time of the click, so switching it on during the click is too late.
         # Going EXCLUSIVE -> ON_DEMAND is how focus is handed back (Hyprland drops it on that transition).
+        if self.expanded and self._keyboard == LS.KeyboardMode.EXCLUSIVE and mango.socket_path():
+            # Mango keeps the focus on the panel in that case, and only takes it back at NONE.
+            self._set_keyboard_mode(LS.KeyboardMode.NONE)
+            GLib.timeout_add(100, self._accept_focus)
+            return
         self._set_keyboard_mode(LS.KeyboardMode.ON_DEMAND if self.expanded else LS.KeyboardMode.NONE)
+
+    def _accept_focus(self) -> bool:
+        if self.expanded and self._keyboard == LS.KeyboardMode.NONE:
+            self._set_keyboard_mode(LS.KeyboardMode.ON_DEMAND)
+        return False
 
     def _set_keyboard_mode(self, mode) -> None:
         # Hyprland grants ON_DEMAND focus only on interaction; a hotkey-opened panel away from the pointer would
@@ -714,6 +728,8 @@ class Drawer(Gtk.Window):
         self._pointer_moved(gx - self._surface_origin[0], gy - self._surface_origin[1])
 
     def _refresh_surface_origin(self) -> None:
+        if mango.socket_path():
+            return
         try:
             proc = Gio.Subprocess.new(["hyprctl", "-j", "layers"], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
         except GLib.Error:
@@ -779,15 +795,24 @@ class Drawer(Gtk.Window):
         self.dnd_active = True
         self._last_dnd_motion = GLib.get_monotonic_time()
         self.add_css_class("drop-hover")
-        log("dnd enter", drop.get_formats().to_string())
-        self.expand(y, focus=False)
+        log("dnd enter", (int(x), int(y)), drop.get_formats().to_string())
+        if (x, y) == (0, 0):
+            # GTK may report the enter without a position; the motion event that follows has it.
+            self._place_on_motion = True
+        else:
+            self.expand(y, focus=False)
         return Gdk.DragAction.COPY
 
     def _on_dnd_motion(self, target, drop, x, y):
+        if self._place_on_motion:
+            self._place_on_motion = False
+            log("dnd motion", (int(x), int(y)))
+            self.expand(y, focus=False)
         self._last_dnd_motion = GLib.get_monotonic_time()
         return Gdk.DragAction.COPY
 
     def _on_dnd_leave(self, target, drop):
+        self._place_on_motion = False
         self.dnd_active = False
         self.remove_css_class("drop-hover")
         self._schedule_collapse(max(self.cfg.auto_collapse_ms, 2500))

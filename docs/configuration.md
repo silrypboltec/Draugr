@@ -22,7 +22,7 @@ drag_out_action = "copy"  # "copy": targets always copy
                           # "move": the target may move the file; the shelf item then points nowhere
 remove_on_drag_out = false # true: items leave the shelf after a drag-out (Ctrl-drag keeps them)
 
-shake = true              # shake to summon (Hyprland only)
+shake = true              # shake to summon (Hyprland, Mango, NaitreHUD)
 shake_requires_grab = true # only while the left button is held
 shake_reversals = 4       # direction changes needed
 shake_travel = 40         # minimum pixels per leg
