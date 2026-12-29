@@ -132,7 +132,7 @@ pluto config       write ~/.config/pluto/config.toml with the defaults
 ```
 
 <details>
-## <summary>Configuration</summary>
+<summary><h2>Configuration</h2></summary>
 
 `pluto config` writes `~/.config/pluto/config.toml`. Every key is optional
 and the default colors are catppuccin mocha.
@@ -191,7 +191,7 @@ first thing to look at when a drop does nothing.
 </details>
 
 <details>
-## <summary>Internals</summary>
+<summary><h2>Internals</h2></summary>
 
 # How Draugr Works
 Wayland does not let an application see the pointer, or a drag, until it is over one of the application's own surfaces. That single rule shapes the whole design.
